@@ -21,7 +21,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Time series stored a
 <!-- ECONOMIC-DATA-START -->
 ## Economic Dashboard
 
-_Last updated: 2026-12-05 23:58 UTC_
+_Last updated: 2026-12-13 07:28 UTC_
 
 _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly), or 8 points (quarterly)._
 
@@ -32,8 +32,8 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 | Unemployment Rate (U-3)   | `▃▂▁▃▃▃▅▂▅▅▆█▆▅▆▅▅▅▃▂▂▃▂▁` | 4.0%      | -0.1pp     | -0.5pp   | 2026-11-01 |
 | Total Nonfarm Payrolls    | `▁▁▁▁▂▂▂▃▂▃▂▂▂▃▂▃▄▅▅▅▆▆█▇` | 159,209K  | -6K        | +760K    | 2026-11-01 |
 | Labor Force Participation | `▆▇█▇▇█▆▆▅▆▇▇▆▅▄▃▃▃▁▁▂▃▃▃` | 61.8%     | -0.1pp     | -0.7pp   | 2026-11-01 |
-| Initial Jobless Claims    | `▇██▆▂▄▄▇▆▅▆▆▄▄▄▄▄▃▃▂▅▅▂▁` | 181,000   | -10,000    | -35,000  | 2026-11-28 |
-| Continued Claims          | `▇▇█▆▆▅▆▅▆▅▅▅▂▂▁▂▁▂▁▂▁▆▁▃` | 1,730,000 | +44,000    | -202,000 | 2026-11-21 |
+| Initial Jobless Claims    | `██▆▂▄▄▇▆▅▆▆▄▄▄▄▄▃▃▂▅▅▂▁▃` | 193,000   | +12,000    | -42,000  | 2026-12-05 |
+| Continued Claims          | `▇█▆▆▆▇▆▆▅▅▅▃▃▂▃▂▃▂▃▂▆▂▃▁` | 1,661,000 | -51,000    | -233,000 | 2026-11-28 |
 
 ### Unemployment Measures (U1–U6)
 
@@ -60,7 +60,7 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 | Indicator                          | Trend                      | Latest  | Chg (prev) | Chg (1Y) | As of      |
 | ---------------------------------- | -------------------------- | ------- | ---------- | -------- | ---------- |
 | GDP                                | `▁▁▁▂▂▃▃▃▃▄▄▄▅▅▅▅▆▆▆▆▆▇▇█` | $33,056 | +$493      | +$1,876  | 2026-07-01 |
-| CPI (All Urban)                    | `▁▁▁▂▂▂▂▂▂▃▃▃▄▄▄▄▅▆▆▆▆▆▇█` | 337.48  | +1.18      | +13.23   | 2026-10-01 |
+| CPI (All Urban)                    | `▁▁▁▂▂▂▂▂▂▃▃▃▄▄▄▅▆▆▆▆▆▇█▇` | 337.20  | -0.28      | +12.13   | 2026-11-01 |
 | Avg. Hourly Earnings (Wage Growth) | `▁▁▁▂▂▂▂▃▃▃▄▄▄▅▅▅▅▆▆▆▇▇▇█` | $38     | +$0        | +$1      | 2026-11-01 |
 | Consumer Sentiment (U. Mich.)      | `▇█▇▅▃▂▂▄▅▄▃▃▂▂▃▃▃▂▁▂▃▂▁▁` | 48.00   | -0.10      | -5.60    | 2026-10-01 |
 | Supply Chain Pressure (GSCPI)      | `▁▁▁▁▁▂▂▂▁▁▁▁▃▃▃▄█▇▅▅▆▆▆▅` | 1.08    | -0.16      | +1.23    | 2026-11-01 |
@@ -84,8 +84,8 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 
 | Indicator     | Trend                      | Latest | WoW    | YoY (52w) | As of      |
 | ------------- | -------------------------- | ------ | ------ | --------- | ---------- |
-| 30-Year Fixed | `▁▁▁▁▂▂▂▂▂▂▃▃▄▅▇██▇▆▆▅▇▆▆` | 7.2%   | +0.0pp | +1.0pp    | 2026-12-03 |
-| 15-Year Fixed | `▁▁▁▂▂▂▂▂▂▂▂▃▄▅▇█▇▇▇▆▅▇▆▆` | 6.5%   | -0.0pp | +1.1pp    | 2026-12-03 |
+| 30-Year Fixed | `▁▁▁▂▂▂▂▂▂▃▃▄▅▇██▇▆▆▅▇▆▆▆` | 7.2%   | +0.0pp | +1.0pp    | 2026-12-10 |
+| 15-Year Fixed | `▁▁▂▂▂▂▂▂▂▂▃▄▅▇█▇▇▇▆▅▇▆▆▆` | 6.5%   | +0.0pp | +1.0pp    | 2026-12-10 |
 
 ### Consumer Spending by Age (BLS Consumer Expenditure Survey, annual)
 
