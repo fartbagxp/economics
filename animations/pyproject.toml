@@ -1,0 +1,11 @@
+[project]
+name = "economics-animations"
+version = "0.1.0"
+description = "Stand-alone animated charts (MP4) rendered from the economics repo's data/raw CSVs"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "polars==2.2.0",
+]

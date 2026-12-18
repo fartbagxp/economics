@@ -54,6 +54,10 @@ A FRED API key is free. Register at [fred.stlouisfed.org/docs/api/api_key.html](
 - **LNS14000089**: Unemployment Rate - Ages 25-54
 - **LNS14024230**: Unemployment Rate - Ages 55 and over
 
+### Business Cycle
+
+- **USREC**: NBER recession indicator (1 = recession month, peak exclusive, trough inclusive; monthly since 1854). Used by `animations/` to drop recession and post-recession months
+
 ### Fed Funds & Treasury Rates
 
 - **FEDFUNDS**: Federal Funds Effective Rate (monthly)

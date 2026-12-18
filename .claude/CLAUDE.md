@@ -179,6 +179,15 @@ SvelteKit 3 / Svelte 5 app deployed to GitHub Pages via `deploy-viz.yml`. Svelte
 - **viz/src/routes/LazyChart.svelte** - Intersection-observer-based lazy loading wrapper
 - Uses `pnpm` as the package manager; `pnpm build` outputs to `viz/build/`
 
+### Animations (animations/)
+
+Stand-alone uv project (own `pyproject.toml`, separate from the root project and `viz/`) that renders animated charts to MP4 with matplotlib + ffmpeg. It only reads `../data/raw`; it never collects.
+
+- `cd animations && uv run python long_term_unemployment.py` - Render `output/long_term_unemployment.mp4` (+ poster PNG); `--frame <sec>` renders one PNG for layout checks
+- `data.py` holds shared loaders: `load_series`, `add_recession_window` (USREC + 24 months after each trough), `add_term` (presidential terms)
+- On-screen numbers and the title's "record" claim are computed from the data, so re-rendering after a refresh updates the story
+- `output/` is git-ignored
+
 ### Metadata System
 
 When collecting FRED data, metadata is automatically fetched and stored in `data/metadata.json` with structure:
@@ -209,7 +218,9 @@ Charts and the README dashboard read this metadata for axis labels and titles.
 
 See `docs/collection.md` for the full catalog. Key series:
 
-**Labor Market:** UNRATE (U-3), U1RATE-U6RATE, CIVPART, initial/continued jobless claims, unemployment by age group (LNS series)
+**Labor Market:** UNRATE (U-3), U1RATE-U6RATE, CIVPART, initial/continued jobless claims, unemployment by age group (LNS series), long-term unemployed (UEMP27OV, and LNS13025703 as a share of all unemployed)
+
+**Business Cycle:** USREC (NBER recession indicator, monthly, 1 = in recession)
 
 **Economy:** GDP, CPIAUCSL (+ core/PCE/PPI variants), UMCSENT, real disposable income (W875RX1)
 

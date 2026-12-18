@@ -118,6 +118,9 @@ class FredCollector:
             "UEMP27OV": "Civilians Unemployed for 27 Weeks and Over",
             "LNS13025703": "Long-Term Unemployed (27+ Weeks) as Percent of Total Unemployed",
             "JTSHIR": "Job Openings and Labor Turnover: Hires Rate",
+            # NBER recession indicator (1 = recession month, peak exclusive,
+            # trough inclusive). Monthly since 1854.
+            "USREC": "NBER based Recession Indicators for the United States",
             "LNS11300001": "Labor Force Participation Rate - Men",
             "LNS11300002": "Labor Force Participation Rate - Women",
             "LNS11327659": "Labor Force Participation Rate - Less Than High School Diploma, 25+",
