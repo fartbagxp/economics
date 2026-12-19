@@ -21,7 +21,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Time series stored a
 <!-- ECONOMIC-DATA-START -->
 ## Economic Dashboard
 
-_Last updated: 2026-12-13 07:28 UTC_
+_Last updated: 2026-12-19 21:09 UTC_
 
 _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly), or 8 points (quarterly)._
 
@@ -32,8 +32,8 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 | Unemployment Rate (U-3)   | `▃▂▁▃▃▃▅▂▅▅▆█▆▅▆▅▅▅▃▂▂▃▂▁` | 4.0%      | -0.1pp     | -0.5pp   | 2026-11-01 |
 | Total Nonfarm Payrolls    | `▁▁▁▁▂▂▂▃▂▃▂▂▂▃▂▃▄▅▅▅▆▆█▇` | 159,209K  | -6K        | +760K    | 2026-11-01 |
 | Labor Force Participation | `▆▇█▇▇█▆▆▅▆▇▇▆▅▄▃▃▃▁▁▂▃▃▃` | 61.8%     | -0.1pp     | -0.7pp   | 2026-11-01 |
-| Initial Jobless Claims    | `██▆▂▄▄▇▆▅▆▆▄▄▄▄▄▃▃▂▅▅▂▁▃` | 193,000   | +12,000    | -42,000  | 2026-12-05 |
-| Continued Claims          | `▇█▆▆▆▇▆▆▅▅▅▃▃▂▃▂▃▂▃▂▆▂▃▁` | 1,661,000 | -51,000    | -233,000 | 2026-11-28 |
+| Initial Jobless Claims    | `█▆▂▄▄▇▆▅▆▆▄▄▄▄▄▃▃▂▅▅▂▁▃▁` | 181,000   | -14,000    | -43,000  | 2026-12-12 |
+| Continued Claims          | `█▇▆▆▇▆▆▅▆▅▃▃▂▃▃▃▂▃▂▆▂▃▁▂` | 1,683,000 | +30,000    | -204,000 | 2026-12-05 |
 
 ### Unemployment Measures (U1–U6)
 
@@ -62,7 +62,7 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 | GDP                                | `▁▁▁▂▂▃▃▃▃▄▄▄▅▅▅▅▆▆▆▆▆▇▇█` | $33,056 | +$493      | +$1,876  | 2026-07-01 |
 | CPI (All Urban)                    | `▁▁▁▂▂▂▂▂▂▃▃▃▄▄▄▅▆▆▆▆▆▇█▇` | 337.20  | -0.28      | +12.13   | 2026-11-01 |
 | Avg. Hourly Earnings (Wage Growth) | `▁▁▁▂▂▂▂▃▃▃▄▄▄▅▅▅▅▆▆▆▇▇▇█` | $38     | +$0        | +$1      | 2026-11-01 |
-| Consumer Sentiment (U. Mich.)      | `▇█▇▅▃▂▂▄▅▄▃▃▂▂▃▃▃▂▁▂▃▂▁▁` | 48.00   | -0.10      | -5.60    | 2026-10-01 |
+| Consumer Sentiment (U. Mich.)      | `█▇▅▃▂▂▄▅▄▃▃▂▂▃▃▃▂▁▂▃▂▁▁▂` | 51.50   | +3.50      | +0.50    | 2026-11-01 |
 | Supply Chain Pressure (GSCPI)      | `▁▁▁▁▁▂▂▂▁▁▁▁▃▃▃▄█▇▅▅▆▆▆▅` | 1.08    | -0.16      | +1.23    | 2026-11-01 |
 
 ### Income & Poverty (Census CPS ASEC, annual)
@@ -76,7 +76,7 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 
 | Indicator             | Trend                      | Latest | MoM    | YoY (12m) | As of      |
 | --------------------- | -------------------------- | ------ | ------ | --------- | ---------- |
-| Philadelphia Fed      | `▁▆▄▃▁▂▂▃▂▄▁▂▁▃▄▄▅▂▃▇█▆▄▃` | 6.30   | -14.60 | +5.70     | 2026-11-01 |
+| Philadelphia Fed      | `▆▄▃▁▂▂▃▂▄▁▂▁▃▄▄▅▂▃▇█▆▄▃▂` | 2.30   | -4.00  | +11.10    | 2026-12-01 |
 | Empire State (NY Fed) | `▄▂▄▁▂▂▁▄▅▂▄▅▃▄▄▃▅▆▄▆▇▄█▄` | 7.80   | -17.70 | -5.70     | 2026-11-01 |
 | Dallas Fed            | `▆█▄▃▁▃▄▆▅▄▅▄▄▅▆▅▅▆▅▆▇▇▇▆` | 6.80   | -6.60  | +17.40    | 2026-11-01 |
 
@@ -84,8 +84,8 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 
 | Indicator     | Trend                      | Latest | WoW    | YoY (52w) | As of      |
 | ------------- | -------------------------- | ------ | ------ | --------- | ---------- |
-| 30-Year Fixed | `▁▁▁▂▂▂▂▂▂▃▃▄▅▇██▇▆▆▅▇▆▆▆` | 7.2%   | +0.0pp | +1.0pp    | 2026-12-10 |
-| 15-Year Fixed | `▁▁▂▂▂▂▂▂▂▂▃▄▅▇█▇▇▇▆▅▇▆▆▆` | 6.5%   | +0.0pp | +1.0pp    | 2026-12-10 |
+| 30-Year Fixed | `▁▁▁▂▂▂▂▂▂▃▄▅▇██▇▆▆▅▇▆▆▆▆` | 7.2%   | -0.1pp | +0.9pp    | 2026-12-17 |
+| 15-Year Fixed | `▁▁▂▂▂▂▁▂▂▃▄▅▆█▇▇▆▆▅▇▆▆▆▆` | 6.5%   | +0.0pp | +1.1pp    | 2026-12-17 |
 
 ### Consumer Spending by Age (BLS Consumer Expenditure Survey, annual)
 
