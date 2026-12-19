@@ -12,6 +12,7 @@ from data/raw, so re-rendering after a data refresh updates the story.
     uv run python long_term_unemployment.py                 # full MP4
     uv run python long_term_unemployment.py --frame 22      # one PNG at t=22s
     uv run python long_term_unemployment.py --fps 15        # faster draft
+    uv run python long_term_unemployment.py --theme light   # other color scheme
 """
 
 import argparse
@@ -36,18 +37,74 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 # "Low unemployment" threshold for the shaded zone and the prior-high search.
 LOW = 4.5
 
-# Dark surface and text inks. The three term colors are slots from the
-# dataviz reference palette's dark column, validated as a set with
-# --pairs all against SURFACE. Red/aqua sits in the CVD warn band (7.8), so
-# the current term also gets size, a path and direct labels.
-SURFACE = "#15181c"
-GRID = "#262b31"
-ZONE = "#1c2226"
-TEXT = "#e6e8eb"
-TEXT_2 = "#9aa1a9"
-COUNTER = "#343b43"
-CONTEXT_GREY = "#6b7178"
-TERM_COLORS = {"trump1": "#9887ef", "biden": "#00a888", "trump2": "#eb6263"}
+
+@dataclass(frozen=True)
+class Theme:
+    surface: str
+    grid: str
+    zone: str  # shaded low-unemployment band
+    text: str
+    text_2: str
+    counter: str  # big year counter behind the dots
+    context_grey: str  # months before the first colored term
+    term_colors: dict[str, str]
+
+
+# Term colors come from the dataviz reference palette and were checked with
+# validate_palette.js --pairs all against each theme's surface. Wherever the
+# worst pair sits near the CVD warn band, the current term also gets a larger
+# dot, a traced path and direct labels, so color never carries it alone.
+THEMES = {
+    # Original look: dark column violet / aqua / red (red-aqua CVD ΔE 7.8).
+    "dark": Theme(
+        surface="#15181c",
+        grid="#262b31",
+        zone="#1c2226",
+        text="#e6e8eb",
+        text_2="#9aa1a9",
+        counter="#343b43",
+        context_grey="#6b7178",
+        term_colors={"trump1": "#9887ef", "biden": "#00a888", "trump2": "#eb6263"},
+    ),
+    # White surface for slides and docs. Light column violet / red, with aqua
+    # stepped down to #009b7d so it clears 3:1 on white (CVD ΔE 10.1).
+    "light": Theme(
+        surface="#ffffff",
+        grid="#e7e7e7",
+        zone="#f4f5f7",
+        text="#191919",
+        text_2="#666666",
+        counter="#eceef1",
+        context_grey="#a3a8ae",
+        term_colors={"trump1": "#6a4ce2", "biden": "#009b7d", "trump2": "#ec4647"},
+    ),
+    # Dark, using the palette's first three slots, the only trio that passes
+    # all-pairs cleanly (CVD ΔE 12.8, out of the warn band). The current
+    # term gets the warm orange so it is the one that pops.
+    "dark-warm": Theme(
+        surface="#15181c",
+        grid="#262b31",
+        zone="#1c2226",
+        text="#e6e8eb",
+        text_2="#9aa1a9",
+        counter="#343b43",
+        context_grey="#6b7178",
+        term_colors={"trump1": "#338ced", "biden": "#00a888", "trump2": "#e76624"},
+    ),
+    # One hue only: earlier terms share a lighter grey and the current term
+    # is the single color (orange vs grey: CVD ΔE 14.7). The legend merges
+    # terms that share a color.
+    "spotlight": Theme(
+        surface="#15181c",
+        grid="#262b31",
+        zone="#1c2226",
+        text="#e6e8eb",
+        text_2="#9aa1a9",
+        counter="#343b43",
+        context_grey="#4f555c",
+        term_colors={"trump1": "#8d949c", "biden": "#8d949c", "trump2": "#e76624"},
+    ),
+}
 CURRENT = TERMS[-1][0]
 
 # Timeline, in seconds.
@@ -217,24 +274,24 @@ def pick_font() -> str:
     return "Inter" if "Inter" in names else "DejaVu Sans"
 
 
-def render(story: Story, fps: int, dpi: int):
+def render(story: Story, fps: int, dpi: int, th: Theme):
     plt.switch_backend("agg")
     plt.rcParams.update(
         {
             "font.family": pick_font(),
-            "text.color": TEXT,
-            "axes.labelcolor": TEXT_2,
-            "xtick.color": TEXT_2,
-            "ytick.color": TEXT_2,
+            "text.color": th.text,
+            "axes.labelcolor": th.text_2,
+            "xtick.color": th.text_2,
+            "ytick.color": th.text_2,
         }
     )
-    fig = plt.figure(figsize=(1280 / dpi, 720 / dpi), dpi=dpi, facecolor=SURFACE)
-    ax = fig.add_axes((0.075, 0.17, 0.9, 0.64), facecolor=SURFACE)
+    fig = plt.figure(figsize=(1280 / dpi, 720 / dpi), dpi=dpi, facecolor=th.surface)
+    ax = fig.add_axes((0.075, 0.17, 0.9, 0.64), facecolor=th.surface)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
-        ax.spines[side].set_color(GRID)
-    ax.grid(color=GRID, linewidth=0.8)
+        ax.spines[side].set_color(th.grid)
+    ax.grid(color=th.grid, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(length=0, labelsize=10, pad=6)
     pct = FuncFormatter(lambda v, _: f"{v:g}%")
@@ -257,13 +314,24 @@ def render(story: Story, fps: int, dpi: int):
             f"{latest['share']:.0f}% of the unemployed have been out of work 6+ months"
         )
     fig.text(0.02, 0.945, title, fontsize=19, fontweight="semibold", va="center")
-    handles = [Line2D([], [], marker="o", ls="", color=CONTEXT_GREY, markersize=7)]
+    handles = [Line2D([], [], marker="o", ls="", color=th.context_grey, markersize=7)]
     labels = [f"{story.first.year} to {TERMS[0][2].year - 1}"]
-    for key, label, _ in TERMS:
-        handles.append(
-            Line2D([], [], marker="o", ls="", color=TERM_COLORS[key], markersize=7)
-        )
-        labels.append(label)
+    # Consecutive terms that share a color get one legend entry spanning
+    # their years instead of a repeated swatch.
+    groups: list[list[int]] = []
+    for i, (key, _, _) in enumerate(TERMS):
+        prev = TERMS[groups[-1][-1]][0] if groups else None
+        if prev and th.term_colors[prev] == th.term_colors[key]:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    for g in groups:
+        color = th.term_colors[TERMS[g[0]][0]]
+        handles.append(Line2D([], [], marker="o", ls="", color=color, markersize=7))
+        if len(g) == 1:
+            labels.append(TERMS[g[0]][1])
+        else:
+            labels.append(f"{TERMS[g[0]][2].year} to {TERMS[g[-1] + 1][2].year - 1}")
     fig.legend(
         handles,
         labels,
@@ -272,7 +340,7 @@ def render(story: Story, fps: int, dpi: int):
         ncol=len(labels),
         frameon=False,
         fontsize=10.5,
-        labelcolor=TEXT_2,
+        labelcolor=th.text_2,
         handletextpad=0.3,
         columnspacing=1.4,
     )
@@ -291,14 +359,14 @@ def render(story: Story, fps: int, dpi: int):
         "Source: BLS Current Population Survey via FRED (UNRATE, LNS13025703); "
         "NBER recession dates via FRED (USREC).",
         fontsize=8.5,
-        color=TEXT_2,
+        color=th.text_2,
         va="bottom",
         linespacing=1.5,
     )
 
     # Static scenery: low-unemployment zone, prior-high line
     y_data_x_axes = blended_transform_factory(ax.transAxes, ax.transData)
-    ax.axvspan(-100, LOW, color=ZONE, zorder=0, linewidth=0)
+    ax.axvspan(-100, LOW, color=th.zone, zorder=0, linewidth=0)
     ax.text(
         0.008,
         0.975,
@@ -306,14 +374,14 @@ def render(story: Story, fps: int, dpi: int):
         transform=ax.transAxes,
         va="top",
         fontsize=9,
-        color=TEXT_2,
+        color=th.text_2,
         zorder=1,
     )
     prior_line = ax.hlines(
         prior["share"],
         -100,
         LOW,
-        colors=TEXT_2,
+        colors=th.text_2,
         linestyles=(0, (4, 3)),
         linewidth=1.1,
         zorder=2,
@@ -324,7 +392,7 @@ def render(story: Story, fps: int, dpi: int):
         f"Prior high at ≤{LOW}% unemployment: {prior['share']:.1f}% ({fmt_month(prior['date'])})",
         transform=y_data_x_axes,
         fontsize=9,
-        color=TEXT_2,
+        color=th.text_2,
         va="bottom",
         zorder=2,
     )
@@ -337,7 +405,7 @@ def render(story: Story, fps: int, dpi: int):
         va="bottom",
         fontsize=78,
         fontweight="bold",
-        color=COUNTER,
+        color=th.counter,
         zorder=0.5,
     )
 
@@ -348,26 +416,27 @@ def render(story: Story, fps: int, dpi: int):
     is_context = terms != CURRENT
     appear = month_to_time(np.array([month_index(d) for d in p["date"]]), story)
     base_rgba = np.array(
-        [to_rgba(TERM_COLORS.get(term, CONTEXT_GREY)) for term in terms], dtype=float
+        [to_rgba(th.term_colors.get(term, th.context_grey)) for term in terms],
+        dtype=float,
     )
     base_alpha = np.where(terms == "earlier", 0.7, 0.95)
     base_size = np.select([terms == "earlier", terms == CURRENT], [26.0, 60.0], 36.0)
     dots = ax.scatter(
-        xy[:, 0], xy[:, 1], s=base_size, edgecolors=SURFACE, linewidths=0.6, zorder=3
+        xy[:, 0], xy[:, 1], s=base_size, edgecolors=th.surface, linewidths=0.6, zorder=3
     )
 
     # Current-term path, endpoint highlight and annotations
     cur = p.filter(pl.col("term") == CURRENT).sort("date")
     path_xy = np.column_stack([cur["unrate"].to_numpy(), cur["share"].to_numpy()])
     (path,) = ax.plot(
-        [], [], color=TERM_COLORS[CURRENT], alpha=0.4, linewidth=1.0, zorder=2.5
+        [], [], color=th.term_colors[CURRENT], alpha=0.4, linewidth=1.0, zorder=2.5
     )
     latest_dot = ax.scatter(
         [latest["unrate"]],
         [latest["share"]],
         s=170,
-        color=TERM_COLORS[CURRENT],
-        edgecolors=TEXT,
+        color=th.term_colors[CURRENT],
+        edgecolors=th.text,
         linewidths=1.8,
         zorder=5,
     )
@@ -378,7 +447,7 @@ def render(story: Story, fps: int, dpi: int):
         xytext=(start["unrate"], start["share"]),
         arrowprops={
             "arrowstyle": "-|>,head_length=0.7,head_width=0.35",
-            "color": TEXT,
+            "color": th.text,
             "linewidth": 2.2,
             "shrinkA": 6,
             "shrinkB": 10,
@@ -393,7 +462,7 @@ def render(story: Story, fps: int, dpi: int):
         ha="right",
         fontsize=11,
         fontweight="semibold",
-        color=TEXT,
+        color=th.text,
         zorder=6,
     )
     end_label = ax.annotate(
@@ -404,7 +473,7 @@ def render(story: Story, fps: int, dpi: int):
         ha="right",
         fontsize=11,
         fontweight="semibold",
-        color=TEXT,
+        color=th.text,
         zorder=6,
     )
     caption = ax.text(
@@ -416,13 +485,13 @@ def render(story: Story, fps: int, dpi: int):
         f"{start['share']:.1f}% to {latest['share']:.1f}%.",
         transform=ax.transAxes,
         fontsize=12,
-        color=TEXT,
+        color=th.text,
         linespacing=1.5,
         zorder=7,
         bbox={
             "boxstyle": "round,pad=0.6",
-            "facecolor": SURFACE,
-            "edgecolor": GRID,
+            "facecolor": th.surface,
+            "edgecolor": th.grid,
             "alpha": 0.92,
         },
     )
@@ -443,7 +512,7 @@ def render(story: Story, fps: int, dpi: int):
         rgba[:, 3] = alpha
         dots.set_facecolors(rgba)
         dots.set_edgecolors(
-            np.where(alpha[:, None] > 0, to_rgba(SURFACE), (0, 0, 0, 0))
+            np.where(alpha[:, None] > 0, to_rgba(th.surface), (0, 0, 0, 0))
         )
         dots.set_sizes(np.where(age > 0, base_size * pop, 0.0))
         latest_dot.set_alpha(float(ease((t - t_latest) / FADE_IN)))
@@ -492,8 +561,13 @@ def main():
     parser.add_argument(
         "--out",
         type=Path,
-        default=OUTPUT_DIR / "long_term_unemployment.mp4",
-        help="MP4 path",
+        help="MP4 path (default: output/long_term_unemployment[_<theme>].mp4)",
+    )
+    parser.add_argument(
+        "--theme",
+        choices=THEMES,
+        default="dark",
+        help="color scheme; non-default themes get a _<theme> filename suffix",
     )
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument(
@@ -506,14 +580,19 @@ def main():
     )
     args = parser.parse_args()
 
+    if args.out is None:
+        suffix = "" if args.theme == "dark" else f"_{args.theme.replace('-', '_')}"
+        args.out = OUTPUT_DIR / f"long_term_unemployment{suffix}.mp4"
+    th = THEMES[args.theme]
+
     story = build_story()
-    fig, draw = render(story, args.fps, args.dpi)
+    fig, draw = render(story, args.fps, args.dpi, th)
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
     if args.frame is not None:
         draw(round(args.frame * args.fps))
         png = args.out.with_name(f"{args.out.stem}_t{args.frame:g}.png")
-        fig.savefig(png, facecolor=SURFACE)
+        fig.savefig(png, facecolor=th.surface)
         print(f"🖼️  {png}")
         return
 
@@ -524,11 +603,11 @@ def main():
         codec="libx264",
         extra_args=["-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow"],
     )
-    anim.save(args.out, writer=writer, savefig_kwargs={"facecolor": SURFACE})
+    anim.save(args.out, writer=writer, savefig_kwargs={"facecolor": th.surface})
     # A still of the final frame doubles as the video's thumbnail/poster.
     draw(frames - 1)
     poster = args.out.with_suffix(".png")
-    fig.savefig(poster, facecolor=SURFACE)
+    fig.savefig(poster, facecolor=th.surface)
     print(f"🎬 {args.out} ({DURATION:.1f}s, {frames} frames)\n🖼️  {poster}")
 
 

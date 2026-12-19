@@ -15,6 +15,7 @@ cd animations
 uv run python long_term_unemployment.py              # output/long_term_unemployment.mp4 + .png poster
 uv run python long_term_unemployment.py --frame 22   # one PNG at t=22s, for layout checks
 uv run python long_term_unemployment.py --fps 15     # quicker draft render
+uv run python long_term_unemployment.py --theme light  # other color scheme (see Colors)
 ```
 
 Renders at 1280×720 and 30 fps, about 27 s long. The full render takes about 5 minutes.
@@ -48,12 +49,26 @@ post-recession window, Oct 2021 to Feb 2022 show 31–32.5% long-term shares at
 
 ### Colors
 
+`--theme` picks the color scheme. Output files for any theme other than `dark`
+get a `_<theme>` suffix, e.g. `output/long_term_unemployment_light.mp4`.
+
+| Theme | Surface | Trump (1st) / Biden / Trump (2nd) | Worst-pair CVD ΔE |
+|---|---|---|---|
+| `dark` (default) | `#15181c` | violet / aqua / red | 7.8 (red–aqua) |
+| `light` | `#ffffff` | violet / aqua `#009b7d` / red | 10.1 |
+| `dark-warm` | `#15181c` | blue / aqua / orange | 12.8 |
+| `spotlight` | `#15181c` | grey (2017 to 2024) / orange | 14.7 |
+
 Only three terms get a color, because a scatter needs every pair of colors to
-be distinguishable and four hues can't pass that check together. The three
-used come from the dark column of the dataviz reference palette and were
-validated with `--pairs all` against the `#15181c` surface. Red/aqua falls in
-the colorblind warning band (ΔE 7.8), so the current term also has a larger
-dot size, a traced path and direct labels.
+be distinguishable and four hues can't pass that check together. The term
+colors come from the dataviz reference palette and were validated with
+`validate_palette.js --pairs all` against each theme's surface. In `light`, the
+aqua is stepped down from the palette's `#00b894` so it clears 3:1 contrast on
+white. `dark-warm` uses the palette's first three slots, the only trio that
+passes the all-pairs check outside the colorblind warning band. `spotlight`
+greys out the earlier terms and merges them into one legend entry, leaving the
+current term as the only color. In every theme the current term also has a
+larger dot, a traced path and direct labels, so it doesn't rely on color alone.
 
 ## Files
 

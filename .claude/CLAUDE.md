@@ -183,7 +183,7 @@ SvelteKit 3 / Svelte 5 app deployed to GitHub Pages via `deploy-viz.yml`. Svelte
 
 Stand-alone uv project (own `pyproject.toml`, separate from the root project and `viz/`) that renders animated charts to MP4 with matplotlib + ffmpeg. It only reads `../data/raw`; it never collects.
 
-- `cd animations && uv run python long_term_unemployment.py` - Render `output/long_term_unemployment.mp4` (+ poster PNG); `--frame <sec>` renders one PNG for layout checks
+- `cd animations && uv run python long_term_unemployment.py` - Render `output/long_term_unemployment.mp4` (+ poster PNG); `--frame <sec>` renders one PNG for layout checks; `--theme {dark,light,dark-warm,spotlight}` picks the color scheme (palettes validated with the dataviz skill's `validate_palette.js --pairs all`)
 - `data.py` holds shared loaders: `load_series`, `add_recession_window` (USREC + 24 months after each trough), `add_term` (presidential terms)
 - On-screen numbers and the title's "record" claim are computed from the data, so re-rendering after a refresh updates the story
 - `output/` is git-ignored
