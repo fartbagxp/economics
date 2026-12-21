@@ -21,7 +21,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Time series stored a
 <!-- ECONOMIC-DATA-START -->
 ## Economic Dashboard
 
-_Last updated: 2026-12-19 21:09 UTC_
+_Last updated: 2026-12-21 07:11 UTC_
 
 _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly), or 8 points (quarterly)._
 
@@ -74,11 +74,11 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 
 ### Manufacturing (Regional Fed Surveys — ISM PMI Proxies)
 
-| Indicator             | Trend                      | Latest | MoM    | YoY (12m) | As of      |
-| --------------------- | -------------------------- | ------ | ------ | --------- | ---------- |
-| Philadelphia Fed      | `▆▄▃▁▂▂▃▂▄▁▂▁▃▄▄▅▂▃▇█▆▄▃▂` | 2.30   | -4.00  | +11.10    | 2026-12-01 |
-| Empire State (NY Fed) | `▄▂▄▁▂▂▁▄▅▂▄▅▃▄▄▃▅▆▄▆▇▄█▄` | 7.80   | -17.70 | -5.70     | 2026-11-01 |
-| Dallas Fed            | `▆█▄▃▁▃▄▆▅▄▅▄▄▅▆▅▅▆▅▆▇▇▇▆` | 6.80   | -6.60  | +17.40    | 2026-11-01 |
+| Indicator             | Trend                      | Latest | MoM   | YoY (12m) | As of      |
+| --------------------- | -------------------------- | ------ | ----- | --------- | ---------- |
+| Philadelphia Fed      | `▆▄▃▁▂▂▃▂▄▁▂▁▃▄▄▅▂▃▇█▆▄▃▂` | 2.30   | -4.00 | +11.10    | 2026-12-01 |
+| Empire State (NY Fed) | `▂▄▁▂▂▁▄▅▂▄▅▃▄▄▃▅▆▄▆▇▄█▄▆` | 15.90  | +8.10 | +19.60    | 2026-12-01 |
+| Dallas Fed            | `▆█▄▃▁▃▄▆▅▄▅▄▄▅▆▅▅▆▅▆▇▇▇▆` | 6.80   | -6.60 | +17.40    | 2026-11-01 |
 
 ### Mortgage Rates
 
