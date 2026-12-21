@@ -1,8 +1,10 @@
 <script>
   import { onMount } from 'svelte';
   import { Plot, Line, RuleX, RuleY, AreaY, HTMLTooltip, Frame } from 'svelteplot';
+  import GapLine from './GapLine.svelte';
   import LazyChart from './LazyChart.svelte';
   import RecessionHover from './RecessionHover.svelte';
+  import { breakGaps } from './gaps.js';
 
   let { data } = $props();
 
@@ -26,24 +28,6 @@
   // starts later than the recession markers don't show a leading blank gap
   function dataDomain(series) {
     return series.length ? [series[0].date, series[series.length - 1].date] : undefined;
-  }
-
-  // The server loader drops NaN rows, so a <Line> would draw straight across a
-  // hole in the data — GS20's 1987–93 hiatus, Medicaid's 2013–17 gap, SNAP's
-  // distorted Jan–Feb 2019, or October 2025, when the shutdown cancelled BLS's
-  // household survey and CPI. This inserts a NaN point
-  // wherever consecutive points sit more than maxDays apart, which svelteplot
-  // treats as a line break. Only for monthly <Line> data: tooltips keep the
-  // unbroken series, and quarterly series would break at every point.
-  function breakGaps(series, maxDays = 45) {
-    const out = [];
-    for (let i = 0; i < series.length; i++) {
-      if (i > 0 && series[i].date - series[i - 1].date > maxDays * 864e5) {
-        out.push({ date: new Date((series[i].date.getTime() + series[i - 1].date.getTime()) / 2), value: NaN });
-      }
-      out.push(series[i]);
-    }
-    return out;
   }
 
   // Merges named series into a flat array (for HTMLTooltip data) and a date→values Map
@@ -535,7 +519,7 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(unrate)} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
+        <GapLine data={unrate} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={unrate} x="date" y="value">
             {#snippet children({ datum })}
@@ -563,7 +547,7 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(u6rate)} x="date" y="value" stroke="#6a4c93" strokeWidth={1.5} />
+        <GapLine data={u6rate} x="date" y="value" stroke="#6a4c93" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={u6rate} x="date" y="value">
             {#snippet children({ datum })}
@@ -591,7 +575,7 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(ltunempPct)} x="date" y="value" stroke="#d62828" strokeWidth={1.5} />
+        <GapLine data={ltunempPct} x="date" y="value" stroke="#d62828" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={ltunempPct} x="date" y="value">
             {#snippet children({ datum })}
@@ -619,7 +603,7 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(ltunempCount)} x="date" y="value" stroke="#e07a5f" strokeWidth={1.5} />
+        <GapLine data={ltunempCount} x="date" y="value" stroke="#e07a5f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={ltunempCount} x="date" y="value">
             {#snippet children({ datum })}
@@ -684,7 +668,7 @@
       <Plot height={220} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: '%', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(civpart)} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
+        <GapLine data={civpart} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={civpart} x="date" y="value">
             {#snippet children({ datum })}
@@ -711,7 +695,7 @@
       <Plot height={220} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: '%', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(lfprMen)} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
+        <GapLine data={lfprMen} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={lfprMen} x="date" y="value">
             {#snippet children({ datum })}
@@ -738,7 +722,7 @@
       <Plot height={220} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: '%', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(lfprWomen)} x="date" y="value" stroke="#e76f51" strokeWidth={1.5} />
+        <GapLine data={lfprWomen} x="date" y="value" stroke="#e76f51" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={lfprWomen} x="date" y="value">
             {#snippet children({ datum })}
@@ -771,10 +755,10 @@
       <Plot height={300} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: '%', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(lfprLtHs)}     x="date" y="value" stroke="#bc4749" strokeWidth={1.5} />
-        <Line data={breakGaps(lfprHsOnly)}   x="date" y="value" stroke="#f4a261" strokeWidth={1.5} />
-        <Line data={breakGaps(lfprSomeCol)}  x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
-        <Line data={breakGaps(lfprBachPlus)} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={lfprLtHs}     x="date" y="value" stroke="#bc4749" strokeWidth={1.5} />
+        <GapLine data={lfprHsOnly}   x="date" y="value" stroke="#f4a261" strokeWidth={1.5} />
+        <GapLine data={lfprSomeCol}  x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
+        <GapLine data={lfprBachPlus} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={eduAllPoints} x="date" y="value">
             {#snippet children({ datum })}
@@ -841,7 +825,7 @@
       <Plot height={220} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: 'Index', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(cpiaucsl)} x="date" y="value" stroke="#e76f51" strokeWidth={1.5} />
+        <GapLine data={cpiaucsl} x="date" y="value" stroke="#e76f51" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={cpiaucsl} x="date" y="value">
             {#snippet children({ datum })}
@@ -935,8 +919,8 @@
         <RuleY data={[0]} />
         <RuleY data={[2]} stroke="var(--rule-color)" strokeDasharray="4,3" />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(core_cpi_yoy)} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} strokeDasharray="5,3" />
-        <Line data={breakGaps(cpi_yoy)} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
+        <GapLine data={core_cpi_yoy} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} strokeDasharray="5,3" />
+        <GapLine data={cpi_yoy} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={cpiYoyML.all} x="date" y="value">
             {#snippet children({ datum })}
@@ -1046,7 +1030,7 @@
         <RuleY data={[0]} />
         <RuleY data={[2]} stroke="var(--rule-color)" strokeDasharray="4,3" />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(core_cpi_yoy)} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} />
+        <GapLine data={core_cpi_yoy} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} />
         <Line data={core_pce_yoy} x="date" y="value" stroke="#52b788" strokeWidth={1.5} />
         <Line data={core_ppi_yoy} x="date" y="value" stroke="#74b3ce" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
@@ -1089,8 +1073,8 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(core_cpi_mom)} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} strokeDasharray="5,3" />
-        <Line data={breakGaps(cpi_mom)} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
+        <GapLine data={core_cpi_mom} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} strokeDasharray="5,3" />
+        <GapLine data={cpi_mom} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={cpiMomML.all} x="date" y="value">
             {#snippet children({ datum })}
@@ -1198,7 +1182,7 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(core_cpi_mom)} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} />
+        <GapLine data={core_cpi_mom} x="date" y="value" stroke="#ff9f43" strokeWidth={1.5} />
         <Line data={core_pce_mom} x="date" y="value" stroke="#52b788" strokeWidth={1.5} />
         <Line data={core_ppi_mom} x="date" y="value" stroke="#74b3ce" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
@@ -1335,9 +1319,9 @@
         <Frame />
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(piYoy)} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} strokeDasharray="5,3" />
-        <Line data={breakGaps(dspiYoy)} x="date" y="value" stroke="#f4a261" strokeWidth={1.5} strokeDasharray="2,2" />
-        <Line data={breakGaps(pceYoy)} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={piYoy} x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} strokeDasharray="5,3" />
+        <GapLine data={dspiYoy} x="date" y="value" stroke="#f4a261" strokeWidth={1.5} strokeDasharray="2,2" />
+        <GapLine data={pceYoy} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={spendIncML.all} x="date" y="value">
             {#snippet children({ datum })}
@@ -2184,7 +2168,7 @@
       <Plot height={280} marginLeft={44} marginRight={10} x={{ type: 'time' }} y={{ label: 'Millions', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(snapPersons)} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={snapPersons} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={snapPersons} x="date" y="value">
             {#snippet children({ datum })}
@@ -2242,7 +2226,7 @@
       <Plot height={280} marginLeft={44} marginRight={10} x={{ type: 'time', domain: medicaidDomain }} y={{ label: 'Millions', grid: true }}>
         <Frame />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
-        <Line data={breakGaps(medicaidEnrolled)} x="date" y="value" stroke="#6d597a" strokeWidth={1.5} />
+        <GapLine data={medicaidEnrolled} x="date" y="value" stroke="#6d597a" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={medicaidEnrolled} x="date" y="value">
             {#snippet children({ datum })}
@@ -2284,7 +2268,7 @@
         <RuleY data={[0]} />
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
         <Line data={mich} x="date" y="value" stroke="#f4a261" strokeWidth={1.5} strokeDasharray="5,3" />
-        <Line data={breakGaps(cpi_yoy)} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
+        <GapLine data={cpi_yoy} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
         <Line data={wageYoy} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={wageVsInflML.all} x="date" y="value">
@@ -2335,8 +2319,8 @@
         <AreaY data={realHourlyGain} x="date" y1="lo" y2="hi" fill="var(--gain)" fillOpacity={0.18} />
         <AreaY data={realHourlyLoss} x="date" y1="lo" y2="hi" fill="var(--loss)" fillOpacity={0.18} />
         <RuleY data={[0]} />
-        <Line data={breakGaps(realWeeklyYoy)} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
-        <Line data={breakGaps(realHourlyYoy)} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={realWeeklyYoy} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
+        <GapLine data={realHourlyYoy} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
         {#snippet overlay()}<RecessionHover bands={recessions} />
           <HTMLTooltip data={realWageML.all} x="date" y="value">
             {#snippet children({ datum })}
@@ -2472,7 +2456,7 @@
         <RuleX data={recessionLines} stroke="var(--band-fill)" strokeOpacity={0.5} />
         <AreaY data={targetBand} x="date" y1="lower" y2="upper" fill="#6d6875" fillOpacity={0.15} stroke="none" />
         <Line data={gs30} x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
-        <Line data={breakGaps(gs20)} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
+        <GapLine data={gs20} x="date" y="value" stroke="#457b9d" strokeWidth={1.5} />
         <Line data={gs10} x="date" y="value" stroke="#e63946" strokeWidth={1.5} />
         <Line data={gs2} x="date" y="value" stroke="#f4a261" strokeWidth={1.5} />
         <Line data={fedfunds} x="date" y="value" stroke="#6d6875" strokeWidth={1.5} />

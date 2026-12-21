@@ -175,7 +175,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Raw series stored as
 SvelteKit 3 / Svelte 5 app deployed to GitHub Pages via `deploy-viz.yml`. SvelteKit config (adapter, `paths.base` from `BASE_PATH`) lives in the `sveltekit({...})` call in `viz/vite.config.js`; Kit 3 refuses to start if a `svelte.config.js` exists.
 
 - **viz/src/routes/+page.server.js** - Loads raw and derived CSVs at build time; exposes `data.series` and `data.metadata` to the page. Wide CSVs (the DFA wealth file and the NY Fed bankruptcy-by-age file) load through `loadWideCsvOptional` and arrive as `data.wealth` and `data.bankruptcyByAge`; the daily Treasury debt file is read last-line-only as `data.treasuryDebtLatest` so 8k rows don't ship to the client
-- **viz/src/routes/+page.svelte** - Main dashboard page with D3 / svelteplot charts. The loader drops NaN rows, so monthly `<Line>` marks go through `breakGaps()` to break the line at holes (GS20 1987–93, Oct 2025, Medicaid 2013–17) instead of bridging them
+- **viz/src/routes/+page.svelte** - Main dashboard page with D3 / svelteplot charts. The loader drops NaN rows, so monthly lines use `<GapLine>` (`GapLine.svelte`, helpers in `gaps.js`) to break at holes (GS20 1987–93, Oct 2025, Medicaid 2013–17) instead of bridging them, with a dot on any reading stranded between two holes
 - **viz/src/routes/LazyChart.svelte** - Intersection-observer-based lazy loading wrapper
 - Uses `pnpm` as the package manager; `pnpm build` outputs to `viz/build/`
 
@@ -262,7 +262,7 @@ See `docs/collection.md` for the full catalog. Key series:
 
 **CI (GitHub Actions):**
 - `update.yml`: weekly data collection (Saturdays 18:00 UTC, plus every push to main and manual dispatch), freshness tests, README dashboard update, git commit
-- `deploy-viz.yml`: builds SvelteKit app and deploys to GitHub Pages
+- `deploy-viz.yml`: builds SvelteKit app and deploys to GitHub Pages; runs on relevant pushes to main and after each successful `update.yml` run (the bot's data commit can't trigger it by push)
 - `lint.yml`: pre-commit checks
 
 ## Development Philosophy
