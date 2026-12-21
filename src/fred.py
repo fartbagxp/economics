@@ -1,4 +1,5 @@
 import json
+import time
 from datetime import timedelta
 from pathlib import Path
 
@@ -9,6 +10,26 @@ from fredapi import Fred
 # needs: keep every observation from the last 5 years, and only the first
 # observation of each month before that.
 SPARSE_SERIES = {"MORTGAGE30US", "MORTGAGE15US", "GASREGW", "GASDESW"}
+
+# FRED allows 120 requests a minute and a full run makes two per series, so a
+# fast run can hit the limit. The waits add up to two minutes, long enough for
+# the window to clear.
+RATE_LIMIT_WAITS = (20, 40, 60)
+
+
+def with_rate_limit_retry(fetch, *args, **kwargs):
+    """Call a fredapi method, waiting and retrying when FRED rate limits it."""
+    for wait in RATE_LIMIT_WAITS:
+        try:
+            return fetch(*args, **kwargs)
+        except ValueError as e:
+            # fredapi raises every API error as a bare ValueError carrying
+            # FRED's message, so the text is the only way to spot a rate limit.
+            if "too many requests" not in str(e).lower():
+                raise
+            print(f"⏳ FRED rate limit reached, retrying in {wait}s...")
+            time.sleep(wait)
+    return fetch(*args, **kwargs)
 
 
 def thin_history(df: pl.DataFrame, recent_years: int = 5) -> pl.DataFrame:
@@ -35,7 +56,7 @@ class FredCollector:
 
     def get_series_metadata(self, series_id: str):
         """Fetch metadata for a series from FRED."""
-        info = self.client.get_series_info(series_id)
+        info = with_rate_limit_retry(self.client.get_series_info, series_id)
         last_updated = info.get("last_updated", "")
         if hasattr(last_updated, "isoformat"):
             last_updated = last_updated.isoformat()
@@ -66,7 +87,9 @@ class FredCollector:
     def collect_series(self, series_id: str, name: str, start_date=None):
         """Collect a single series from FRED."""
         print(f"📊 Fetching {name} ({series_id})...")
-        data = self.client.get_series(series_id, observation_start=start_date)
+        data = with_rate_limit_retry(
+            self.client.get_series, series_id, observation_start=start_date
+        )
 
         # Fetch and save metadata
         try:
