@@ -15,6 +15,7 @@ jobs:
       name: prod
     permissions:
       contents: write # Write access is needed to push changes back to the repository
+      actions: write # Needed to dispatch deploy-viz.yml after pushing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +42,7 @@ jobs:
           uv run python -m src.readme_updater
 
       - name: Commit and push changes
+        id: commit
         if: github.ref == 'refs/heads/main'
         run: |
           git status
@@ -53,4 +55,13 @@ jobs:
           if ! git diff-index --quiet HEAD; then
             git commit -m "Update of raw economic changes - $(date +'%Y-%m-%d')"
             git push -u origin main
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, but a
+      # workflow_dispatch does, so start the Pages deploy for the new data.
+      - name: Deploy visualization
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-viz.yml --ref main
