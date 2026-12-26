@@ -8,20 +8,20 @@ on:
       - "data/raw/*.csv"
       - "data/metadata.json"
       - ".github/workflows/deploy-viz.yml"
-  # The weekly data commit is pushed with GITHUB_TOKEN, which never triggers
-  # push workflows, so rebuild when the update workflow itself finishes.
-  workflow_run:
-    workflows: ["Update Economic Data"]
-    types: [completed]
-    branches: [main]
+  # The data commit is pushed with GITHUB_TOKEN, which never triggers push
+  # workflows, so update.yml dispatches this workflow after it pushes.
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One Pages deploy at a time; let a running one finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
