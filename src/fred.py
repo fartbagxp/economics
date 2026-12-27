@@ -51,7 +51,7 @@ class FredCollector:
 
     def __init__(self, api_key: str, output_dir: str = "data/raw"):
         self.client = Fred(api_key=api_key)
-        # With FRED_API_URL set (e.g. https://creds-proxy.fly.dev/fred), requests go through
+        # With FRED_API_URL set through a credential proxy URL, requests go through
         # creds-proxy and FRED_API_TOKEN holds a proxy token, not the real FRED key. The proxy
         # swaps the token for the real key, so the key never reaches this machine.
         if root_url := os.environ.get("FRED_API_URL"):
