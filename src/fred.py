@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from datetime import timedelta
 from pathlib import Path
@@ -50,6 +51,11 @@ class FredCollector:
 
     def __init__(self, api_key: str, output_dir: str = "data/raw"):
         self.client = Fred(api_key=api_key)
+        # With FRED_API_URL set (e.g. https://creds-proxy.fly.dev/fred), requests go through
+        # creds-proxy and FRED_API_TOKEN holds a proxy token, not the real FRED key. The proxy
+        # swaps the token for the real key, so the key never reaches this machine.
+        if root_url := os.environ.get("FRED_API_URL"):
+            self.client.root_url = root_url.rstrip("/")
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.metadata_file = self.output_dir.parent / "metadata.json"
