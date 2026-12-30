@@ -87,6 +87,12 @@
   const quitsRate    = $derived(parse(data.series.jtsqur));
   const layoffsRate  = $derived(parse(data.series.jtsldr));
   const joltsML      = $derived(multiLine({ hires: hiresRate, quits: quitsRate, layoffs: layoffsRate }));
+  // The same flows as counts: FRED reports thousands, charted in millions
+  const toMillions   = (rows) => parse(rows).map((d) => ({ ...d, value: d.value / 1e3 }));
+  const hiresCount   = $derived(toMillions(data.series.jtshil));
+  const quitsCount   = $derived(toMillions(data.series.jtsqul));
+  const layoffsCount = $derived(toMillions(data.series.jtsldl));
+  const joltsCountML = $derived(multiLine({ hires: hiresCount, quits: quitsCount, layoffs: layoffsCount }));
   const joltsDomain  = $derived(dataDomain(hiresRate));
   const joltsMid     = $derived(new Date((joltsDomain[0].getTime() + joltsDomain[1].getTime()) / 2));
   const icsa         = $derived(parse(data.series.icsa).filter((d) => d.date >= cutoff));
@@ -650,7 +656,7 @@
           <HTMLTooltip data={payrollML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = payrollML.byDate.get(datum.date.getTime())}
+                {const v = $derived(payrollML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Nonfarm Payrolls — Change</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -771,7 +777,7 @@
           <HTMLTooltip data={eduAllPoints} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const edu = eduByDate.get(datum.date.getTime())}
+                {const edu = $derived(eduByDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">LFPR by Education (25+)</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -812,7 +818,7 @@
           <HTMLTooltip data={joltsML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = joltsML.byDate.get(datum.date.getTime())}
+                {const v = $derived(joltsML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > joltsMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Hiring, Quits &amp; Layoffs</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -830,6 +836,49 @@
       </LazyChart>
       <p class="source">
         Source: BLS Job Openings and Labor Turnover Survey via FRED — <a href={fredUrl('jtshir')} target="_blank" rel="noopener">JTSHIR</a> · <a href={fredUrl('jtsqur')} target="_blank" rel="noopener">JTSQUR</a> · <a href={fredUrl('jtsldr')} target="_blank" rel="noopener">JTSLDR</a>
+        &nbsp;· Quits are voluntary departures, a common proxy for job switching; they also include people who leave without a new job.
+      </p>
+    </div>
+
+    <!-- Hires, Quits, Layoffs (JOLTS) — counts -->
+    <div class="card wide" id="jolts-count">
+      <h2>Hiring, Quits &amp; Layoffs — Count <a class="anchor-link" href="#jolts-count">#</a></h2>
+      <p class="meta">
+        Monthly · Seasonally Adjusted · Millions of People per Month ·
+        <span class="legend-swatch" style="background:#1a6faf"></span> Hires &nbsp;
+        <span class="legend-swatch" style="background:#2a9d8f"></span> Quits (job switching) &nbsp;
+        <span class="legend-swatch" style="background:#bc4749"></span> Layoffs &amp; discharges
+      </p>
+      <LazyChart height={300}>
+      <Plot height={300} marginLeft={44} marginRight={10} x={{ type: 'time', domain: joltsDomain }} y={{ label: 'M', grid: true }}>
+        <Frame />
+        <RuleY data={[0]} />
+        <RuleX data={recessionLines.filter((d) => d >= joltsDomain[0])} stroke="var(--band-fill)" strokeOpacity={0.5} />
+        <GapLine data={hiresCount}   x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
+        <GapLine data={quitsCount}   x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={layoffsCount} x="date" y="value" stroke="#bc4749" strokeWidth={1.5} />
+        {#snippet overlay()}<RecessionHover bands={recessions} />
+          <HTMLTooltip data={joltsCountML.all} x="date" y="value">
+            {#snippet children({ datum })}
+              {#if datum}
+                {const v = $derived(joltsCountML.byDate.get(datum.date.getTime()))}
+                <div class="tip" style:transform={datum.date > joltsMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
+                  <span class="tip-label">Hiring, Quits &amp; Layoffs</span>
+                  <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
+                  {#if v}
+                    {#if v.hires != null}<span class="tip-edu-row"><span><span style="color:#1a6faf">●</span> Hires</span><b>{v.hires.toFixed(2)}M</b></span>{/if}
+                    {#if v.quits != null}<span class="tip-edu-row"><span><span style="color:#2a9d8f">●</span> Quits</span><b>{v.quits.toFixed(2)}M</b></span>{/if}
+                    {#if v.layoffs != null}<span class="tip-edu-row"><span><span style="color:#bc4749">●</span> Layoffs</span><b>{v.layoffs.toFixed(2)}M</b></span>{/if}
+                  {/if}
+                </div>
+              {/if}
+            {/snippet}
+          </HTMLTooltip>
+        {/snippet}
+      </Plot>
+      </LazyChart>
+      <p class="source">
+        Source: BLS Job Openings and Labor Turnover Survey via FRED — <a href={fredUrl('jtshil')} target="_blank" rel="noopener">JTSHIL</a> · <a href={fredUrl('jtsqul')} target="_blank" rel="noopener">JTSQUL</a> · <a href={fredUrl('jtsldl')} target="_blank" rel="noopener">JTSLDL</a>
         &nbsp;· Quits are voluntary departures, a common proxy for job switching; they also include people who leave without a new job.
       </p>
     </div>
@@ -976,7 +1025,7 @@
           <HTMLTooltip data={cpiYoyML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = cpiYoyML.byDate.get(datum.date.getTime())}
+                {const v = $derived(cpiYoyML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">CPI YoY</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1013,7 +1062,7 @@
           <HTMLTooltip data={pceYoyML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = pceYoyML.byDate.get(datum.date.getTime())}
+                {const v = $derived(pceYoyML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">PCE YoY</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1049,7 +1098,7 @@
           <HTMLTooltip data={ppiYoyML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = ppiYoyML.byDate.get(datum.date.getTime())}
+                {const v = $derived(ppiYoyML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">PPI YoY</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1088,7 +1137,7 @@
           <HTMLTooltip data={coreYoyML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = coreYoyML.byDate.get(datum.date.getTime())}
+                {const v = $derived(coreYoyML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Core Inflation YoY</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1130,7 +1179,7 @@
           <HTMLTooltip data={cpiMomML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = cpiMomML.byDate.get(datum.date.getTime())}
+                {const v = $derived(cpiMomML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">CPI MoM</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1166,7 +1215,7 @@
           <HTMLTooltip data={pceMomML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = pceMomML.byDate.get(datum.date.getTime())}
+                {const v = $derived(pceMomML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">PCE MoM</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1202,7 +1251,7 @@
           <HTMLTooltip data={ppiMomML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = ppiMomML.byDate.get(datum.date.getTime())}
+                {const v = $derived(ppiMomML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">PPI MoM</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1240,7 +1289,7 @@
           <HTMLTooltip data={coreMomML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = coreMomML.byDate.get(datum.date.getTime())}
+                {const v = $derived(coreMomML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Core Inflation MoM</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1283,7 +1332,7 @@
           <HTMLTooltip data={incomeML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = incomeML.byDate.get(datum.date.getTime())}
+                {const v = $derived(incomeML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Income</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1377,7 +1426,7 @@
           <HTMLTooltip data={spendIncML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = spendIncML.byDate.get(datum.date.getTime())}
+                {const v = $derived(spendIncML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Spending vs. Income</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1491,7 +1540,7 @@
           <HTMLTooltip data={ceML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = ceML.byDate.get(datum.date.getTime())}
+                {const v = $derived(ceML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > ceMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Avg. Annual Spending</span>
                   <span class="tip-date">{datum.date.getFullYear()}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1622,7 +1671,7 @@
           <HTMLTooltip data={nyfedML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = nyfedML.byDate.get(datum.date.getTime())}
+                {const v = $derived(nyfedML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Household Debt (NY Fed)</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1707,7 +1756,7 @@
           <HTMLTooltip data={dqML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = dqML.byDate.get(datum.date.getTime())}
+                {const v = $derived(dqML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > dqMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">90+ Day Delinquency</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, studentLoanBands) as note}<span class="tip-note">{note}</span>{/each}
@@ -1765,8 +1814,8 @@
           <HTMLTooltip data={bankruptcyTipPoints} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const b = bankruptcyByDate.get(datum.date.getTime())}
-                {@const total = bankruptcyTotalByDate.get(datum.date.getTime())}
+                {const b = $derived(bankruptcyByDate.get(datum.date.getTime()))}
+                {const total = $derived(bankruptcyTotalByDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">New Bankruptcies by Age</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, [bapcpa]) as note}<span class="tip-note">{note}</span>{/each}
@@ -1821,7 +1870,7 @@
           <HTMLTooltip data={debtML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = debtML.byDate.get(datum.date.getTime())}
+                {const v = $derived(debtML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Household Debt (FRED)</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -1938,8 +1987,8 @@
           <HTMLTooltip data={wealthTipPoints} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const w = wealthByDate.get(datum.date.getTime())}
-                {@const debt = debtByDate.get(datum.date.getTime())}
+                {const w = $derived(wealthByDate.get(datum.date.getTime()))}
+                {const debt = $derived(debtByDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Household Wealth vs. National Debt</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, [early90sRecession]) as note}<span class="tip-note">{note}</span>{/each}
@@ -1990,7 +2039,7 @@
           <HTMLTooltip data={wealthShareTipPoints} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const w = wealthShareByDate.get(datum.date.getTime())}
+                {const w = $derived(wealthShareByDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Share of Household Wealth</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, [early90sRecession]) as note}<span class="tip-note">{note}</span>{/each}
@@ -2052,7 +2101,7 @@
           <HTMLTooltip data={brentML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = brentML.byDate.get(datum.date.getTime())}
+                {const v = $derived(brentML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > oilMidDate ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Brent Crude Oil</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, oilBands) as note}<span class="tip-note">{note}</span>{/each}
@@ -2099,7 +2148,7 @@
           <HTMLTooltip data={fuelML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = fuelML.byDate.get(datum.date.getTime())}
+                {const v = $derived(fuelML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > fuelMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Fuel Prices</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date, oilBands) as note}<span class="tip-note">{note}</span>{/each}
@@ -2179,7 +2228,7 @@
           <HTMLTooltip data={manufML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = manufML.byDate.get(datum.date.getTime())}
+                {const v = $derived(manufML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > manufMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Manufacturing Surveys</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -2325,7 +2374,7 @@
           <HTMLTooltip data={wageVsInflML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = wageVsInflML.byDate.get(datum.date.getTime())}
+                {const v = $derived(wageVsInflML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > wageMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Wages vs. Inflation</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -2376,7 +2425,7 @@
           <HTMLTooltip data={realWageML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = realWageML.byDate.get(datum.date.getTime())}
+                {const v = $derived(realWageML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > realWageMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Real Wage Growth</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -2428,7 +2477,7 @@
           <HTMLTooltip data={inflExpML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = inflExpML.byDate.get(datum.date.getTime())}
+                {const v = $derived(inflExpML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={tipTransform(datum)}>
                   <span class="tip-label">Inflation Expectations</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -2471,7 +2520,7 @@
           <HTMLTooltip data={mortML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = mortML.byDate.get(datum.date.getTime())}
+                {const v = $derived(mortML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > ratesMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Mortgage Rates</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
@@ -2515,7 +2564,7 @@
           <HTMLTooltip data={ratesML.all} x="date" y="value">
             {#snippet children({ datum })}
               {#if datum}
-                {@const v = ratesML.byDate.get(datum.date.getTime())}
+                {const v = $derived(ratesML.byDate.get(datum.date.getTime()))}
                 <div class="tip" style:transform={datum.date > ratesMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
                   <span class="tip-label">Interest Rates</span>
                   <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}

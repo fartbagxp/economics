@@ -7,6 +7,7 @@ const RAW_SERIES = [
   'lns11327659', 'lns11327660', 'lns11327689', 'lns11327662',
   'icsa',
   'jtshir', 'jtsqur', 'jtsldr',
+  'jtshil', 'jtsqul', 'jtsldl',
   'cpiaucsl',
   'gdp', 'umcsent',
   'pi', 'w875rx1', 'dspi', 'pce', 'psave', 'psavert',
