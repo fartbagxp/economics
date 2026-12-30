@@ -54,6 +54,13 @@ A FRED API key is free. Register at [fred.stlouisfed.org/docs/api/api_key.html](
 - **LNS14000089**: Unemployment Rate - Ages 25-54
 - **LNS14024230**: Unemployment Rate - Ages 55 and over
 
+### Hiring, Quits & Layoffs (JOLTS)
+
+- **JTSHIR**: Hires rate, percent of total employment (monthly, since December 2000)
+- **JTSQUR**: Quits rate, a proxy for job switching
+- **JTSLDR**: Layoffs and discharges rate
+- **JTSHIL, JTSQUL, JTSLDL**: The same three as counts, in thousands per month
+
 ### Fed Funds & Treasury Rates
 
 - **FEDFUNDS**: Federal Funds Effective Rate (monthly)

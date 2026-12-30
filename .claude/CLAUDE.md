@@ -209,7 +209,7 @@ Charts and the README dashboard read this metadata for axis labels and titles.
 
 See `docs/collection.md` for the full catalog. Key series:
 
-**Labor Market:** UNRATE (U-3), U1RATE-U6RATE, CIVPART, initial/continued jobless claims, unemployment by age group (LNS series)
+**Labor Market:** UNRATE (U-3), U1RATE-U6RATE, CIVPART, initial/continued jobless claims, unemployment by age group (LNS series), JOLTS hires/quits/layoffs as rates (JTSHIR, JTSQUR, JTSLDR) and counts in thousands (JTSHIL, JTSQUL, JTSLDL; quits are the job-switching proxy)
 
 **Economy:** GDP, CPIAUCSL (+ core/PCE/PPI variants), UMCSENT, real disposable income (W875RX1)
 
