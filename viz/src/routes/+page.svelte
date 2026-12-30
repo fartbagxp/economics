@@ -81,6 +81,14 @@
       return m;
     })()
   );
+  // JOLTS worker flows, each a percent of total employment. Quits stand in for
+  // job switching: most people who quit are moving to another job.
+  const hiresRate    = $derived(parse(data.series.jtshir));
+  const quitsRate    = $derived(parse(data.series.jtsqur));
+  const layoffsRate  = $derived(parse(data.series.jtsldr));
+  const joltsML      = $derived(multiLine({ hires: hiresRate, quits: quitsRate, layoffs: layoffsRate }));
+  const joltsDomain  = $derived(dataDomain(hiresRate));
+  const joltsMid     = $derived(new Date((joltsDomain[0].getTime() + joltsDomain[1].getTime()) / 2));
   const icsa         = $derived(parse(data.series.icsa).filter((d) => d.date >= cutoff));
   const cpiaucsl     = $derived(parse(data.series.cpiaucsl).filter((d) => d.date >= cutoff));
   const cpi_mom      = $derived(parse(data.series.cpiaucsl_mom).filter((d) => d.date >= cutoff));
@@ -781,6 +789,49 @@
       </Plot>
       </LazyChart>
       <p class="source">Source: FRED — <a href={fredUrl('lns11327659')} target="_blank" rel="noopener">LNS11327659</a> · <a href={fredUrl('lns11327660')} target="_blank" rel="noopener">LNS11327660</a> · <a href={fredUrl('lns11327689')} target="_blank" rel="noopener">LNS11327689</a> · <a href={fredUrl('lns11327662')} target="_blank" rel="noopener">LNS11327662</a></p>
+    </div>
+
+    <!-- Hires, Quits, Layoffs (JOLTS) -->
+    <div class="card wide" id="jolts">
+      <h2>Hiring, Quits &amp; Layoffs <a class="anchor-link" href="#jolts">#</a></h2>
+      <p class="meta">
+        Monthly · Seasonally Adjusted · Percent of Total Employment ·
+        <span class="legend-swatch" style="background:#1a6faf"></span> Hires &nbsp;
+        <span class="legend-swatch" style="background:#2a9d8f"></span> Quits (job switching) &nbsp;
+        <span class="legend-swatch" style="background:#bc4749"></span> Layoffs &amp; discharges
+      </p>
+      <LazyChart height={300}>
+      <Plot height={300} marginLeft={44} marginRight={10} x={{ type: 'time', domain: joltsDomain }} y={{ label: '%', grid: true }}>
+        <Frame />
+        <RuleY data={[0]} />
+        <RuleX data={recessionLines.filter((d) => d >= joltsDomain[0])} stroke="var(--band-fill)" strokeOpacity={0.5} />
+        <GapLine data={hiresRate}   x="date" y="value" stroke="#1a6faf" strokeWidth={1.5} />
+        <GapLine data={quitsRate}   x="date" y="value" stroke="#2a9d8f" strokeWidth={1.5} />
+        <GapLine data={layoffsRate} x="date" y="value" stroke="#bc4749" strokeWidth={1.5} />
+        {#snippet overlay()}<RecessionHover bands={recessions} />
+          <HTMLTooltip data={joltsML.all} x="date" y="value">
+            {#snippet children({ datum })}
+              {#if datum}
+                {@const v = joltsML.byDate.get(datum.date.getTime())}
+                <div class="tip" style:transform={datum.date > joltsMid ? 'translate(calc(-100% - 8px), -50%)' : 'translate(8px, -50%)'}>
+                  <span class="tip-label">Hiring, Quits &amp; Layoffs</span>
+                  <span class="tip-date">{fmt(datum.date)}</span>{#each annotationsFor(datum.date) as note}<span class="tip-note">{note}</span>{/each}
+                  {#if v}
+                    {#if v.hires != null}<span class="tip-edu-row"><span><span style="color:#1a6faf">●</span> Hires</span><b>{v.hires.toFixed(1)}%</b></span>{/if}
+                    {#if v.quits != null}<span class="tip-edu-row"><span><span style="color:#2a9d8f">●</span> Quits</span><b>{v.quits.toFixed(1)}%</b></span>{/if}
+                    {#if v.layoffs != null}<span class="tip-edu-row"><span><span style="color:#bc4749">●</span> Layoffs</span><b>{v.layoffs.toFixed(1)}%</b></span>{/if}
+                  {/if}
+                </div>
+              {/if}
+            {/snippet}
+          </HTMLTooltip>
+        {/snippet}
+      </Plot>
+      </LazyChart>
+      <p class="source">
+        Source: BLS Job Openings and Labor Turnover Survey via FRED — <a href={fredUrl('jtshir')} target="_blank" rel="noopener">JTSHIR</a> · <a href={fredUrl('jtsqur')} target="_blank" rel="noopener">JTSQUR</a> · <a href={fredUrl('jtsldr')} target="_blank" rel="noopener">JTSLDR</a>
+        &nbsp;· Quits are voluntary departures, a common proxy for job switching; they also include people who leave without a new job.
+      </p>
     </div>
 
     <!-- Initial Jobless Claims -->

@@ -147,6 +147,8 @@ class FredCollector:
             "UEMP27OV": "Civilians Unemployed for 27 Weeks and Over",
             "LNS13025703": "Long-Term Unemployed (27+ Weeks) as Percent of Total Unemployed",
             "JTSHIR": "Job Openings and Labor Turnover: Hires Rate",
+            "JTSLDR": "Job Openings and Labor Turnover: Layoffs and Discharges Rate",
+            "JTSQUR": "Job Openings and Labor Turnover: Quits Rate",
             "LNS11300001": "Labor Force Participation Rate - Men",
             "LNS11300002": "Labor Force Participation Rate - Women",
             "LNS11327659": "Labor Force Participation Rate - Less Than High School Diploma, 25+",
