@@ -11,7 +11,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Time series stored a
   <a href="https://github.com/fartbagxp/economics/actions/workflows/deploy-viz.yml"><img src="https://img.shields.io/github/actions/workflow/status/fartbagxp/economics/deploy-viz.yml?label=deploy%20viz&style=flat-square" alt="Deploy Viz"></a>
   <a href="https://github.com/fartbagxp/economics/actions/workflows/lint.yml"><img src="https://img.shields.io/github/actions/workflow/status/fartbagxp/economics/lint.yml?label=lint&style=flat-square" alt="Lint"></a>
   <a href="https://fartbagxp.github.io/economics/"><img src="https://img.shields.io/badge/dashboard-live-brightgreen?style=flat-square" alt="Live Dashboard"></a>
-  <!-- DATASET-COUNT --><img src="https://img.shields.io/badge/datasets-98-blue?style=flat-square" alt="98 datasets"><!-- /DATASET-COUNT -->
+  <!-- DATASET-COUNT --><img src="https://img.shields.io/badge/datasets-103-blue?style=flat-square" alt="103 datasets"><!-- /DATASET-COUNT -->
 </p>
 
 - [Setup](docs/setup.md): how to run the repo
@@ -21,7 +21,7 @@ US economic data from FRED, BLS, NY Fed, and Yahoo Finance. Time series stored a
 <!-- ECONOMIC-DATA-START -->
 ## Economic Dashboard
 
-_Last updated: 2026-12-27 11:02 UTC_
+_Last updated: 2026-12-30 10:06 UTC_
 
 _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly), or 8 points (quarterly)._
 
@@ -78,7 +78,7 @@ _Sparklines show the last 24 data points (monthly or annual), 52 points (weekly)
 | --------------------- | -------------------------- | ------ | ----- | --------- | ---------- |
 | Philadelphia Fed      | `▆▄▃▁▂▂▃▂▄▁▂▁▃▄▄▅▂▃▇█▆▄▃▂` | 2.30   | -4.00 | +11.10    | 2026-12-01 |
 | Empire State (NY Fed) | `▂▄▁▂▂▁▄▅▂▄▅▃▄▄▃▅▆▄▆▇▄█▄▆` | 15.90  | +8.10 | +19.60    | 2026-12-01 |
-| Dallas Fed            | `▆█▄▃▁▃▄▆▅▄▅▄▄▅▆▅▅▆▅▆▇▇▇▆` | 6.80   | -6.60 | +17.40    | 2026-11-01 |
+| Dallas Fed            | `█▄▃▁▃▄▆▅▄▅▄▄▅▆▅▅▆▅▆▇▇▇▆▅` | -1.90  | -8.70 | +9.40     | 2026-12-01 |
 
 ### Mortgage Rates
 
